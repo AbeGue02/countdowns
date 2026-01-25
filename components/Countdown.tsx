@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useTheme } from "../hooks/useTheme";
 
 interface CountdownProps {
   targetDate: Date;
   title: string;
+  onPress?: () => void;
 }
 
 interface TimeRemaining {
@@ -15,7 +16,7 @@ interface TimeRemaining {
   isExpired: boolean;
 }
 
-export function Countdown({ targetDate, title }: CountdownProps) {
+export function Countdown({ targetDate, title, onPress }: CountdownProps) {
   const { theme } = useTheme();
   const [timeRemaining, setTimeRemaining] = useState<TimeRemaining>(
     calculateTimeRemaining(targetDate),
@@ -70,15 +71,15 @@ export function Countdown({ targetDate, title }: CountdownProps) {
 
   if (timeRemaining.isExpired) {
     return (
-      <View style={styles.container}>
+      <TouchableOpacity style={styles.container} onPress={onPress}>
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.expiredText}>This event has passed</Text>
-      </View>
+      </TouchableOpacity>
     );
   }
 
   return (
-    <View style={styles.container}>
+    <TouchableOpacity style={styles.container} onPress={onPress}>
       <Text style={styles.title}>{title}</Text>
       <View style={styles.timeContainer}>
         <View style={styles.timeBlock}>
@@ -98,7 +99,7 @@ export function Countdown({ targetDate, title }: CountdownProps) {
           <Text style={styles.timeLabel}>Seconds</Text>
         </View>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 }
 

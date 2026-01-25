@@ -8,6 +8,7 @@ import {
 } from "react-native";
 import { Countdown } from "../components/Countdown";
 import { CreateCountdownModal } from "../components/CreateCountdownModal";
+import { EditCountdownModal } from "../components/EditCountdownModal";
 import { useTheme } from "../hooks/useTheme";
 
 interface CountdownItem {
@@ -20,6 +21,9 @@ export default function Index() {
   const { theme } = useTheme();
   const [countdowns, setCountdowns] = useState<CountdownItem[]>([]);
   const [modalVisible, setModalVisible] = useState(false);
+  const [editModalVisible, setEditModalVisible] = useState(false);
+  const [editingCountdown, setEditingCountdown] =
+    useState<CountdownItem | null>(null);
 
   const handleAddCountdown = (title: string, date: Date) => {
     const newCountdown: CountdownItem = {
@@ -28,6 +32,31 @@ export default function Index() {
       targetDate: date,
     };
     setCountdowns([...countdowns, newCountdown]);
+  };
+
+  const handleEditCountdown = (countdown: CountdownItem) => {
+    setEditingCountdown(countdown);
+    setEditModalVisible(true);
+  };
+
+  const handleSaveEdit = (title: string, date: Date) => {
+    if (editingCountdown) {
+      setCountdowns(
+        countdowns.map((c) =>
+          c.id === editingCountdown.id ? { ...c, title, targetDate: date } : c,
+        ),
+      );
+      setEditModalVisible(false);
+      setEditingCountdown(null);
+    }
+  };
+
+  const handleDeleteCountdown = () => {
+    if (editingCountdown) {
+      setCountdowns(countdowns.filter((c) => c.id !== editingCountdown.id));
+      setEditModalVisible(false);
+      setEditingCountdown(null);
+    }
   };
 
   const styles = StyleSheet.create({
@@ -95,6 +124,7 @@ export default function Index() {
               key={countdown.id}
               title={countdown.title}
               targetDate={countdown.targetDate}
+              onPress={() => handleEditCountdown(countdown)}
             />
           ))
         )}
@@ -105,6 +135,17 @@ export default function Index() {
         onClose={() => setModalVisible(false)}
         onSave={handleAddCountdown}
       />
+
+      {editingCountdown && (
+        <EditCountdownModal
+          visible={editModalVisible}
+          onClose={() => setEditModalVisible(false)}
+          onSave={handleSaveEdit}
+          onDelete={handleDeleteCountdown}
+          initialTitle={editingCountdown.title}
+          initialDate={editingCountdown.targetDate}
+        />
+      )}
     </View>
   );
 }

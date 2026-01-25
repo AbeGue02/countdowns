@@ -4,6 +4,7 @@ import {
     Modal,
     Platform,
     StyleSheet,
+    Switch,
     Text,
     TextInput,
     TouchableOpacity,
@@ -26,13 +27,29 @@ export function CreateCountdownModal({
   const [title, setTitle] = useState("");
   const [date, setDate] = useState(new Date());
   const [showDatePicker, setShowDatePicker] = useState(false);
+  const [isAllDay, setIsAllDay] = useState(false);
 
   const handleSave = () => {
     if (title.trim()) {
-      onSave(title, date);
+      const finalDate = isAllDay ? setToMidnight(date) : date;
+      onSave(title, finalDate);
       setTitle("");
       setDate(new Date());
+      setIsAllDay(false);
       onClose();
+    }
+  };
+
+  const setToMidnight = (date: Date) => {
+    const newDate = new Date(date);
+    newDate.setHours(0, 0, 0, 0);
+    return newDate;
+  };
+
+  const handleAllDayToggle = (value: boolean) => {
+    setIsAllDay(value);
+    if (value) {
+      setDate(setToMidnight(date));
     }
   };
 
@@ -124,6 +141,12 @@ export function CreateCountdownModal({
       fontWeight: "600",
       color: "#ffffff",
     },
+    switchRow: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginBottom: 20,
+    },
   });
 
   return (
@@ -146,20 +169,34 @@ export function CreateCountdownModal({
             placeholderTextColor={theme.colors.textSecondary}
           />
 
+          <View style={styles.switchRow}>
+            <Text style={styles.label}>All-day</Text>
+            <Switch
+              value={isAllDay}
+              onValueChange={handleAllDayToggle}
+              trackColor={{
+                false: theme.colors.border,
+                true: theme.colors.primary,
+              }}
+              thumbColor="#ffffff"
+            />
+          </View>
+
           <Text style={styles.label}>Target Date</Text>
           <TouchableOpacity
             style={styles.dateButton}
             onPress={() => setShowDatePicker(true)}
           >
             <Text style={styles.dateButtonText}>
-              {date.toLocaleDateString()} {date.toLocaleTimeString()}
+              {date.toLocaleDateString()}
+              {!isAllDay && ` ${date.toLocaleTimeString()}`}
             </Text>
           </TouchableOpacity>
 
           {showDatePicker && (
             <DateTimePicker
               value={date}
-              mode="datetime"
+              mode={isAllDay ? "date" : "datetime"}
               display="default"
               onChange={handleDateChange}
             />
