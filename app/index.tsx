@@ -1,4 +1,5 @@
-import { useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useEffect, useState } from "react";
 import {
   ScrollView,
   StyleSheet,
@@ -23,13 +24,41 @@ export default function Index() {
   const [editingCountdown, setEditingCountdown] =
     useState<CountdownItem | null>(null);
 
+  useEffect(() => {
+    loadCountdowns();
+  }, []);
+
+  const loadCountdowns = async () => {
+    try {
+      const storedCountdowns = await AsyncStorage.getItem("countdowns");
+      if (storedCountdowns) {
+        const parsed = JSON.parse(storedCountdowns).map((c: any) => ({
+          ...c,
+          targetDate: new Date(c.targetDate),
+        }));
+        setCountdowns(parsed);
+      }
+    } catch (error) {
+      console.error("Failed to load countdowns:", error);
+    }
+  };
+
+  const saveCountdowns = async (newCountdowns: CountdownItem[]) => {
+    try {
+      await AsyncStorage.setItem("countdowns", JSON.stringify(newCountdowns));
+      setCountdowns(newCountdowns);
+    } catch (error) {
+      console.error("Failed to save countdowns:", error);
+    }
+  };
+
   const handleAddCountdown = (title: string, date: Date) => {
     const newCountdown: CountdownItem = {
       id: Date.now().toString(),
       title,
       targetDate: date,
     };
-    setCountdowns([...countdowns, newCountdown]);
+    saveCountdowns([...countdowns, newCountdown]);
   };
 
   const handleEditCountdown = (countdown: CountdownItem) => {
@@ -39,11 +68,10 @@ export default function Index() {
 
   const handleSaveEdit = (title: string, date: Date) => {
     if (editingCountdown) {
-      setCountdowns(
-        countdowns.map((c) =>
-          c.id === editingCountdown.id ? { ...c, title, targetDate: date } : c,
-        ),
+      const updatedCountdowns = countdowns.map((c) =>
+        c.id === editingCountdown.id ? { ...c, title, targetDate: date } : c,
       );
+      saveCountdowns(updatedCountdowns);
       setModalMode(null);
       setEditingCountdown(null);
     }
@@ -51,7 +79,10 @@ export default function Index() {
 
   const handleDeleteCountdown = () => {
     if (editingCountdown) {
-      setCountdowns(countdowns.filter((c) => c.id !== editingCountdown.id));
+      const updatedCountdowns = countdowns.filter(
+        (c) => c.id !== editingCountdown.id,
+      );
+      saveCountdowns(updatedCountdowns);
       setModalMode(null);
       setEditingCountdown(null);
     }
