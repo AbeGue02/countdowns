@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import {
     Modal,
     Platform,
+    ScrollView,
     StyleSheet,
     Switch,
     Text,
@@ -35,7 +36,6 @@ export function CountdownFormModal({
   const { theme } = useTheme();
   const [title, setTitle] = useState("");
   const [date, setDate] = useState(new Date());
-  const [showDatePicker, setShowDatePicker] = useState(false);
   const [isAllDay, setIsAllDay] = useState(false);
 
   const isEditMode = mode === "edit";
@@ -80,7 +80,6 @@ export function CountdownFormModal({
   };
 
   const handleDateChange = (event: any, selectedDate?: Date) => {
-    setShowDatePicker(Platform.OS === "ios");
     if (selectedDate) {
       setDate(selectedDate);
     }
@@ -102,6 +101,10 @@ export function CountdownFormModal({
       maxWidth: 400,
       borderWidth: 1,
       borderColor: theme.colors.cardBorder,
+      maxHeight: "90%",
+    },
+    contentContainer: {
+      paddingHorizontal: 0,
     },
     modalTitle: {
       fontSize: 24,
@@ -131,33 +134,41 @@ export function CountdownFormModal({
       alignItems: "center",
       marginBottom: 20,
     },
-    dateButton: {
+    dateDisplay: {
       backgroundColor: theme.colors.background,
       borderWidth: 1,
       borderColor: theme.colors.border,
       borderRadius: 8,
       padding: 12,
-      marginBottom: 20,
+      marginBottom: 12,
     },
-    dateButtonText: {
+    dateDisplayText: {
       fontSize: 16,
       color: theme.colors.text,
+      textAlign: "center",
+    },
+    datePickerContainer: {
+      marginBottom: 20,
+      alignItems: "center",
+      paddingHorizontal: 0,
     },
     buttonRow: {
       flexDirection: "row",
       justifyContent: "space-between",
       alignItems: "center",
+      gap: 12,
     },
     buttonRowRight: {
       flexDirection: "row",
       gap: 12,
+      flex: 1,
     },
     button: {
       paddingVertical: 12,
-      paddingHorizontal: 20,
       borderRadius: 8,
-      minWidth: 80,
       alignItems: "center",
+      justifyContent: "center",
+      flex: 1,
     },
     deleteButton: {
       backgroundColor: "#ff3b30",
@@ -196,78 +207,85 @@ export function CountdownFormModal({
     >
       <View style={styles.overlay}>
         <View style={styles.modalContainer}>
-          <Text style={styles.modalTitle}>
-            {isEditMode ? "Edit Countdown" : "New Countdown"}
-          </Text>
+          <ScrollView>
+            <View style={styles.contentContainer}>
+              <Text style={styles.modalTitle}>
+                {isEditMode ? "Edit Countdown" : "New Countdown"}
+              </Text>
 
-          <Text style={styles.label}>Title</Text>
-          <TextInput
-            style={styles.input}
-            value={title}
-            onChangeText={setTitle}
-            placeholder="Enter countdown title"
-            placeholderTextColor={theme.colors.textSecondary}
-          />
+              <Text style={styles.label}>Title</Text>
+              <TextInput
+                style={styles.input}
+                value={title}
+                onChangeText={setTitle}
+                placeholder="Enter countdown title"
+                placeholderTextColor={theme.colors.textSecondary}
+              />
 
-          <View style={styles.switchRow}>
-            <Text style={styles.label}>All-day</Text>
-            <Switch
-              value={isAllDay}
-              onValueChange={handleAllDayToggle}
-              trackColor={{
-                false: theme.colors.border,
-                true: theme.colors.primary,
-              }}
-              thumbColor="#ffffff"
-            />
-          </View>
+              <View style={styles.switchRow}>
+                <Text style={styles.label}>All-day</Text>
+                <Switch
+                  value={isAllDay}
+                  onValueChange={handleAllDayToggle}
+                  trackColor={{
+                    false: theme.colors.border,
+                    true: theme.colors.primary,
+                  }}
+                  thumbColor="#ffffff"
+                />
+              </View>
 
-          <Text style={styles.label}>Target Date</Text>
-          <TouchableOpacity
-            style={styles.dateButton}
-            onPress={() => setShowDatePicker(true)}
-          >
-            <Text style={styles.dateButtonText}>
-              {date.toLocaleDateString()}
-              {!isAllDay && ` ${date.toLocaleTimeString()}`}
-            </Text>
-          </TouchableOpacity>
+              <Text style={styles.label}>Target Date</Text>
 
-          {showDatePicker && (
-            <DateTimePicker
-              value={date}
-              mode={isAllDay ? "date" : "datetime"}
-              display="default"
-              onChange={handleDateChange}
-            />
-          )}
-
-          <View style={styles.buttonRow}>
-            {isEditMode && onDelete ? (
-              <TouchableOpacity
-                style={[styles.button, styles.deleteButton]}
-                onPress={onDelete}
-              >
-                <Text style={styles.deleteButtonText}>Delete</Text>
-              </TouchableOpacity>
-            ) : (
-              <View />
-            )}
-            <View style={styles.buttonRowRight}>
-              <TouchableOpacity
-                style={[styles.button, styles.cancelButton]}
-                onPress={onClose}
-              >
-                <Text style={styles.buttonText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.button, styles.saveButton]}
-                onPress={handleSave}
-              >
-                <Text style={styles.saveButtonText}>Save</Text>
-              </TouchableOpacity>
+              {Platform.OS === "android" && (
+                <View style={styles.dateDisplay}>
+                  <Text style={styles.dateDisplayText}>
+                    {date.toLocaleDateString()}
+                    {!isAllDay && ` ${date.toLocaleTimeString()}`}
+                  </Text>
+                </View>
+              )}
             </View>
-          </View>
+
+            <View style={styles.datePickerContainer}>
+              <DateTimePicker
+                value={date}
+                mode={isAllDay ? "date" : "datetime"}
+                display={Platform.OS === "ios" ? "inline" : "default"}
+                onChange={handleDateChange}
+                style={{ width: "100%" }}
+              />
+            </View>
+
+            <View style={styles.contentContainer}>
+              <View style={styles.buttonRow}>
+                {isEditMode && onDelete ? (
+                  <TouchableOpacity
+                    style={[styles.button, styles.deleteButton]}
+                    onPress={onDelete}
+                  >
+                    <Text style={styles.deleteButtonText}>Delete</Text>
+                  </TouchableOpacity>
+                ) : (
+                  <View />
+                )}
+                <View style={styles.buttonRowRight}>
+                  <TouchableOpacity
+                    style={[styles.button, styles.cancelButton]}
+                    onPress={onClose}
+                  >
+                    <Text style={styles.buttonText}>Cancel</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.button, styles.saveButton]}
+                    onPress={handleSave}
+                  >
+                    <Text style={styles.saveButtonText}>Save</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </View>
+          </ScrollView>
         </View>
       </View>
     </Modal>
