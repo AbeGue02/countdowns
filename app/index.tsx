@@ -7,8 +7,7 @@ import {
   View,
 } from "react-native";
 import { Countdown } from "../components/Countdown";
-import { CreateCountdownModal } from "../components/CreateCountdownModal";
-import { EditCountdownModal } from "../components/EditCountdownModal";
+import { CountdownFormModal } from "../components/CountdownFormModal";
 import { useTheme } from "../hooks/useTheme";
 
 interface CountdownItem {
@@ -20,8 +19,7 @@ interface CountdownItem {
 export default function Index() {
   const { theme } = useTheme();
   const [countdowns, setCountdowns] = useState<CountdownItem[]>([]);
-  const [modalVisible, setModalVisible] = useState(false);
-  const [editModalVisible, setEditModalVisible] = useState(false);
+  const [modalMode, setModalMode] = useState<"create" | "edit" | null>(null);
   const [editingCountdown, setEditingCountdown] =
     useState<CountdownItem | null>(null);
 
@@ -36,7 +34,7 @@ export default function Index() {
 
   const handleEditCountdown = (countdown: CountdownItem) => {
     setEditingCountdown(countdown);
-    setEditModalVisible(true);
+    setModalMode("edit");
   };
 
   const handleSaveEdit = (title: string, date: Date) => {
@@ -46,7 +44,7 @@ export default function Index() {
           c.id === editingCountdown.id ? { ...c, title, targetDate: date } : c,
         ),
       );
-      setEditModalVisible(false);
+      setModalMode(null);
       setEditingCountdown(null);
     }
   };
@@ -54,7 +52,7 @@ export default function Index() {
   const handleDeleteCountdown = () => {
     if (editingCountdown) {
       setCountdowns(countdowns.filter((c) => c.id !== editingCountdown.id));
-      setEditModalVisible(false);
+      setModalMode(null);
       setEditingCountdown(null);
     }
   };
@@ -108,7 +106,7 @@ export default function Index() {
         <Text style={styles.title}>Countdowns</Text>
         <TouchableOpacity
           style={styles.addButton}
-          onPress={() => setModalVisible(true)}
+          onPress={() => setModalMode("create")}
         >
           <Text style={styles.addButtonText}>+</Text>
         </TouchableOpacity>
@@ -130,20 +128,21 @@ export default function Index() {
         )}
       </ScrollView>
 
-      <CreateCountdownModal
-        visible={modalVisible}
-        onClose={() => setModalVisible(false)}
-        onSave={handleAddCountdown}
-      />
-
-      {editingCountdown && (
-        <EditCountdownModal
-          visible={editModalVisible}
-          onClose={() => setEditModalVisible(false)}
-          onSave={handleSaveEdit}
-          onDelete={handleDeleteCountdown}
-          initialTitle={editingCountdown.title}
-          initialDate={editingCountdown.targetDate}
+      {modalMode && (
+        <CountdownFormModal
+          visible={!!modalMode}
+          onClose={() => setModalMode(null)}
+          onSave={modalMode === "create" ? handleAddCountdown : handleSaveEdit}
+          onDelete={modalMode === "edit" ? handleDeleteCountdown : undefined}
+          mode={modalMode}
+          initialData={
+            modalMode === "edit" && editingCountdown
+              ? {
+                  title: editingCountdown.title,
+                  date: editingCountdown.targetDate,
+                }
+              : undefined
+          }
         />
       )}
     </View>

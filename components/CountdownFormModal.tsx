@@ -1,5 +1,5 @@
 import DateTimePicker from "@react-native-community/datetimepicker";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
     Modal,
     Platform,
@@ -12,36 +12,62 @@ import {
 } from "react-native";
 import { useTheme } from "../hooks/useTheme";
 
-interface CreateCountdownModalProps {
+interface CountdownModalProps {
   visible: boolean;
   onClose: () => void;
   onSave: (title: string, date: Date) => void;
+  onDelete?: () => void;
+  mode: "create" | "edit";
+  initialData?: {
+    title: string;
+    date: Date;
+  };
 }
 
-export function CreateCountdownModal({
+export function CountdownFormModal({
   visible,
   onClose,
   onSave,
-}: CreateCountdownModalProps) {
+  onDelete,
+  mode,
+  initialData,
+}: CountdownModalProps) {
   const { theme } = useTheme();
   const [title, setTitle] = useState("");
   const [date, setDate] = useState(new Date());
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [isAllDay, setIsAllDay] = useState(false);
 
+  const isEditMode = mode === "edit";
+
+  useEffect(() => {
+    if (visible) {
+      if (isEditMode && initialData) {
+        setTitle(initialData.title);
+        setDate(initialData.date);
+        const dateAtMidnight =
+          initialData.date.getHours() === 0 &&
+          initialData.date.getMinutes() === 0 &&
+          initialData.date.getSeconds() === 0;
+        setIsAllDay(dateAtMidnight);
+      } else {
+        setTitle("");
+        setDate(new Date());
+        setIsAllDay(false);
+      }
+    }
+  }, [visible, isEditMode, initialData]);
+
   const handleSave = () => {
     if (title.trim()) {
       const finalDate = isAllDay ? setToMidnight(date) : date;
       onSave(title, finalDate);
-      setTitle("");
-      setDate(new Date());
-      setIsAllDay(false);
       onClose();
     }
   };
 
-  const setToMidnight = (date: Date) => {
-    const newDate = new Date(date);
+  const setToMidnight = (d: Date) => {
+    const newDate = new Date(d);
     newDate.setHours(0, 0, 0, 0);
     return newDate;
   };
@@ -99,6 +125,12 @@ export function CreateCountdownModal({
       color: theme.colors.text,
       marginBottom: 20,
     },
+    switchRow: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginBottom: 20,
+    },
     dateButton: {
       backgroundColor: theme.colors.background,
       borderWidth: 1,
@@ -113,7 +145,11 @@ export function CreateCountdownModal({
     },
     buttonRow: {
       flexDirection: "row",
-      justifyContent: "flex-end",
+      justifyContent: "space-between",
+      alignItems: "center",
+    },
+    buttonRowRight: {
+      flexDirection: "row",
       gap: 12,
     },
     button: {
@@ -122,6 +158,9 @@ export function CreateCountdownModal({
       borderRadius: 8,
       minWidth: 80,
       alignItems: "center",
+    },
+    deleteButton: {
+      backgroundColor: "#ff3b30",
     },
     cancelButton: {
       backgroundColor: theme.colors.background,
@@ -136,16 +175,15 @@ export function CreateCountdownModal({
       fontWeight: "600",
       color: theme.colors.text,
     },
-    saveButtonText: {
+    deleteButtonText: {
       fontSize: 16,
       fontWeight: "600",
       color: "#ffffff",
     },
-    switchRow: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
-      marginBottom: 20,
+    saveButtonText: {
+      fontSize: 16,
+      fontWeight: "600",
+      color: "#ffffff",
     },
   });
 
@@ -158,7 +196,9 @@ export function CreateCountdownModal({
     >
       <View style={styles.overlay}>
         <View style={styles.modalContainer}>
-          <Text style={styles.modalTitle}>New Countdown</Text>
+          <Text style={styles.modalTitle}>
+            {isEditMode ? "Edit Countdown" : "New Countdown"}
+          </Text>
 
           <Text style={styles.label}>Title</Text>
           <TextInput
@@ -203,18 +243,30 @@ export function CreateCountdownModal({
           )}
 
           <View style={styles.buttonRow}>
-            <TouchableOpacity
-              style={[styles.button, styles.cancelButton]}
-              onPress={onClose}
-            >
-              <Text style={styles.buttonText}>Cancel</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.button, styles.saveButton]}
-              onPress={handleSave}
-            >
-              <Text style={styles.saveButtonText}>Save</Text>
-            </TouchableOpacity>
+            {isEditMode && onDelete ? (
+              <TouchableOpacity
+                style={[styles.button, styles.deleteButton]}
+                onPress={onDelete}
+              >
+                <Text style={styles.deleteButtonText}>Delete</Text>
+              </TouchableOpacity>
+            ) : (
+              <View />
+            )}
+            <View style={styles.buttonRowRight}>
+              <TouchableOpacity
+                style={[styles.button, styles.cancelButton]}
+                onPress={onClose}
+              >
+                <Text style={styles.buttonText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.button, styles.saveButton]}
+                onPress={handleSave}
+              >
+                <Text style={styles.saveButtonText}>Save</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
       </View>
