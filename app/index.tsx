@@ -30,9 +30,7 @@ export default function Index() {
       <View style={styles.header}>
         <Text style={styles.title}>Countdowns</Text>
       </View>
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        {/* countdown components will go here */}
-      </ScrollView>
+      <ScrollView contentContainerStyle={styles.scrollContent}></ScrollView>
     </View>
   );
 }
