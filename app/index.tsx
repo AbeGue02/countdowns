@@ -1,3 +1,4 @@
+import { Feather } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useState } from "react";
 import {
@@ -115,11 +116,6 @@ export default function Index() {
       justifyContent: "center",
       alignItems: "center",
     },
-    addButtonText: {
-      color: "#ffffff",
-      fontSize: 28,
-      fontWeight: "300",
-    },
     scrollContent: {
       padding: 20,
     },
@@ -139,7 +135,7 @@ export default function Index() {
           style={styles.addButton}
           onPress={() => setModalMode("create")}
         >
-          <Text style={styles.addButtonText}>+</Text>
+          <Feather name="plus" size={28} color="#ffffff" />
         </TouchableOpacity>
       </View>
       <ScrollView contentContainerStyle={styles.scrollContent}>
