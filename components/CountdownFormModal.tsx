@@ -1,27 +1,28 @@
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { useEffect, useState } from "react";
 import {
-    Modal,
-    Platform,
-    ScrollView,
-    StyleSheet,
-    Switch,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  Modal,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { useTheme } from "../hooks/useTheme";
 
 interface CountdownModalProps {
   visible: boolean;
   onClose: () => void;
-  onSave: (title: string, date: Date) => void;
+  onSave: (title: string, date: Date, emoji: string) => void;
   onDelete?: () => void;
   mode: "create" | "edit";
   initialData?: {
     title: string;
     date: Date;
+    emoji?: string;
   };
 }
 
@@ -36,6 +37,7 @@ export function CountdownFormModal({
   const { theme } = useTheme();
   const [title, setTitle] = useState("");
   const [date, setDate] = useState(new Date());
+  const [emoji, setEmoji] = useState("");
   const [isAllDay, setIsAllDay] = useState(false);
 
   const isEditMode = mode === "edit";
@@ -45,6 +47,7 @@ export function CountdownFormModal({
       if (isEditMode && initialData) {
         setTitle(initialData.title);
         setDate(initialData.date);
+        setEmoji(initialData.emoji || "");
         const dateAtMidnight =
           initialData.date.getHours() === 0 &&
           initialData.date.getMinutes() === 0 &&
@@ -53,6 +56,7 @@ export function CountdownFormModal({
       } else {
         setTitle("");
         setDate(new Date());
+        setEmoji("");
         setIsAllDay(false);
       }
     }
@@ -61,7 +65,7 @@ export function CountdownFormModal({
   const handleSave = () => {
     if (title.trim()) {
       const finalDate = isAllDay ? setToMidnight(date) : date;
-      onSave(title, finalDate);
+      onSave(title, finalDate, emoji);
       onClose();
     }
   };
@@ -82,6 +86,14 @@ export function CountdownFormModal({
   const handleDateChange = (event: any, selectedDate?: Date) => {
     if (selectedDate) {
       setDate(selectedDate);
+    }
+  };
+
+  const handleEmojiChange = (text: string) => {
+    const emojiRegex =
+      /(\u00a9|\u00ae|[\u2000-\u3300]|\ud83c[\ud000-\udfff]|\ud83d[\ud000-\udfff]|\ud83e[\ud000-\udfff])/g;
+    if (emojiRegex.test(text) || text === "") {
+      setEmoji(text);
     }
   };
 
@@ -127,6 +139,18 @@ export function CountdownFormModal({
       fontSize: 16,
       color: theme.colors.text,
       marginBottom: 20,
+    },
+    emojiInput: {
+      backgroundColor: theme.colors.background,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+      borderRadius: 8,
+      padding: 12,
+      fontSize: 24,
+      color: theme.colors.text,
+      marginBottom: 20,
+      textAlign: "center",
+      width: 60,
     },
     switchRow: {
       flexDirection: "row",
@@ -220,6 +244,16 @@ export function CountdownFormModal({
                 onChangeText={setTitle}
                 placeholder="Enter countdown title"
                 placeholderTextColor={theme.colors.textSecondary}
+              />
+
+              <Text style={styles.label}>Emoji (optional)</Text>
+              <TextInput
+                style={styles.emojiInput}
+                value={emoji}
+                onChangeText={handleEmojiChange}
+                placeholder="🎉"
+                placeholderTextColor={theme.colors.textSecondary}
+                maxLength={2}
               />
 
               <View style={styles.switchRow}>

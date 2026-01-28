@@ -16,6 +16,7 @@ interface CountdownItem {
   id: string;
   title: string;
   targetDate: Date;
+  emoji?: string;
 }
 
 export default function Index() {
@@ -53,11 +54,12 @@ export default function Index() {
     }
   };
 
-  const handleAddCountdown = (title: string, date: Date) => {
+  const handleAddCountdown = (title: string, date: Date, emoji: string) => {
     const newCountdown: CountdownItem = {
       id: Date.now().toString(),
       title,
       targetDate: date,
+      emoji,
     };
     saveCountdowns([...countdowns, newCountdown]);
   };
@@ -67,10 +69,12 @@ export default function Index() {
     setModalMode("edit");
   };
 
-  const handleSaveEdit = (title: string, date: Date) => {
+  const handleSaveEdit = (title: string, date: Date, emoji: string) => {
     if (editingCountdown) {
       const updatedCountdowns = countdowns.map((c) =>
-        c.id === editingCountdown.id ? { ...c, title, targetDate: date } : c,
+        c.id === editingCountdown.id
+          ? { ...c, title, targetDate: date, emoji }
+          : c,
       );
       saveCountdowns(updatedCountdowns);
       setModalMode(null);
@@ -149,6 +153,7 @@ export default function Index() {
               key={countdown.id}
               title={countdown.title}
               targetDate={countdown.targetDate}
+              emoji={countdown.emoji}
               onPress={() => handleEditCountdown(countdown)}
             />
           ))
@@ -167,6 +172,7 @@ export default function Index() {
               ? {
                   title: editingCountdown.title,
                   date: editingCountdown.targetDate,
+                  emoji: editingCountdown.emoji,
                 }
               : undefined
           }

@@ -5,6 +5,7 @@ import { useTheme } from "../hooks/useTheme";
 interface CountdownProps {
   targetDate: Date;
   title: string;
+  emoji?: string;
   onPress?: () => void;
 }
 
@@ -16,7 +17,12 @@ interface TimeRemaining {
   isExpired: boolean;
 }
 
-export function Countdown({ targetDate, title, onPress }: CountdownProps) {
+export function Countdown({
+  targetDate,
+  title,
+  emoji,
+  onPress,
+}: CountdownProps) {
   const { theme } = useTheme();
   const [timeRemaining, setTimeRemaining] = useState<TimeRemaining>(
     calculateTimeRemaining(targetDate),
@@ -72,31 +78,42 @@ export function Countdown({ targetDate, title, onPress }: CountdownProps) {
   if (timeRemaining.isExpired) {
     return (
       <TouchableOpacity style={styles.container} onPress={onPress}>
-        <Text style={styles.title}>{title}</Text>
+        <Text style={styles.title}>
+          {emoji && `${emoji} `}
+          {title}
+        </Text>
         <Text style={styles.expiredText}>This event has passed</Text>
       </TouchableOpacity>
     );
   }
 
   return (
-    <TouchableOpacity style={styles.container} onPress={onPress}>
-      <Text style={styles.title}>{title}</Text>
-      <View style={styles.timeContainer}>
-        <View style={styles.timeBlock}>
-          <Text style={styles.timeValue}>{timeRemaining.days}</Text>
-          <Text style={styles.timeLabel}>Days</Text>
-        </View>
-        <View style={styles.timeBlock}>
-          <Text style={styles.timeValue}>{timeRemaining.hours}</Text>
-          <Text style={styles.timeLabel}>Hours</Text>
-        </View>
-        <View style={styles.timeBlock}>
-          <Text style={styles.timeValue}>{timeRemaining.minutes}</Text>
-          <Text style={styles.timeLabel}>Minutes</Text>
-        </View>
-        <View style={styles.timeBlock}>
-          <Text style={styles.timeValue}>{timeRemaining.seconds}</Text>
-          <Text style={styles.timeLabel}>Seconds</Text>
+    <TouchableOpacity
+      style={[styles.container, { flexDirection: "row", alignItems: "center" }]}
+      onPress={onPress}
+    >
+      {emoji && <Text style={{ fontSize: 40, marginRight: 16 }}>{emoji}</Text>}
+      <View style={{ flex: 1 }}>
+        <Text style={styles.title} numberOfLines={1}>
+          {title}
+        </Text>
+        <View style={styles.timeContainer}>
+          <View style={styles.timeBlock}>
+            <Text style={styles.timeValue}>{timeRemaining.days}</Text>
+            <Text style={styles.timeLabel}>Days</Text>
+          </View>
+          <View style={styles.timeBlock}>
+            <Text style={styles.timeValue}>{timeRemaining.hours}</Text>
+            <Text style={styles.timeLabel}>Hours</Text>
+          </View>
+          <View style={styles.timeBlock}>
+            <Text style={styles.timeValue}>{timeRemaining.minutes}</Text>
+            <Text style={styles.timeLabel}>Minutes</Text>
+          </View>
+          <View style={styles.timeBlock}>
+            <Text style={styles.timeValue}>{timeRemaining.seconds}</Text>
+            <Text style={styles.timeLabel}>Seconds</Text>
+          </View>
         </View>
       </View>
     </TouchableOpacity>
